@@ -54,4 +54,22 @@ window.PROJECTS = [
   // ---- 2026-08-06 自动巡检新增 ----
   { name: 'star-gazer',            zh: 'StarGazer 深空影像',     desc: 'StarGazer · 深空影像探索 — 304 张 NASA 真实影像画廊', icon: '🌌', cat: 'content' },
   { name: 'philosophy-atlas',      zh: '哲学思想图谱',           desc: '脉络 · 思想之河 — 人类哲学知识图谱：39学派/三视角/概念暗流', icon: '🧭', cat: 'content' },
+  // ---- 2026-08-15 自动巡检新增 ----
+  { name: 'book-reader',           zh: '私人阅读',               desc: '1024 私人阅读 · Token 验证解锁私有书库的在线阅读器',   icon: '📖', cat: 'content' },
+  // ---- 2026-09-15 自动巡检新增 ----
+  { name: 'starvault',             zh: '创作者收藏馆',           desc: 'StarVault · 创作者收藏馆 — 本地优先的创作者收藏与索引工具，零依赖静态站，数据只存本机', icon: '🗄️', cat: 'tool' },
+  // ---- 2026-10-17 自动巡检新增 ----
+  { name: 'life-guide',            zh: '高性价比人生指南',       desc: '按性价比排序的生活决策手册 · 一页看清哪些投入最值（转载, CC BY 4.0）', icon: '🧭', cat: 'content' },
+  // ---- 2026-10-24 自动巡检新增 ----
+  { name: 'daxin-10km-schools',    zh: '大新 10 公里学校全景',   desc: '深圳大新站 10 公里半径初高中学校数据库与可视化看板 · 87 所学校、五维统计与数学补课视角', icon: '🏫', cat: 'data' },
+  // ---- 2026-10-25 自动巡检新增 ----
+  { name: 'xiaohongshu-math-playbook', zh: '小红书的数学剧本（受限）', desc: '纯前端加密文档站 · AES-256-GCM + PBKDF2 口令解锁，密码不入库，仅供持密码者查阅', icon: '🔐', cat: 'content' },
+  // ---- 2026-10-27 自动巡检新增 ----
+  { name: 'business-cards',        zh: '名片信息档案（加密）',   desc: '私有联系人档案可视化 · 全站 AES-256-GCM 密文内嵌，密码经 PBKDF2 本地派生解密', icon: '💼', cat: 'data' },
+  // ---- 2026-10-30 自动巡检新增 ----
+  { name: 'quotes-weight',         zh: '语录的重量',             desc: '209 条语录整理报告 · 去重、验伪、剔除不成立条目后留下 60 条，重排为 11 个主题', icon: '⚖️', cat: 'content' },
+  // ---- 2026-12-04 自动巡检新增 ----
+  { name: 'math-wrongbook',        zh: '错题本',                 desc: '初中+高中数学错题系统 · 老师拍卷 AI 拆题入库、复习排期、组卷打印与学情反馈，数据本地加密存储', icon: '📝', cat: 'tool' },
+  // ---- 2026-12-18 自动巡检新增 ----
+  { name: 'sz-math-xhs-guide',     zh: '深圳初高数学小红书获客手册', desc: '面向深圳初高中数学独立老师的可视化合规获客手册 · 涵盖人设打造、30 天内容日历、私信转化话术、合规红线与 90 天计划', icon: '📕', cat: 'content' },
 ];
