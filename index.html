@@ -326,6 +326,90 @@ body::before {
   to   { opacity: 1; transform: translateY(0); }
 }
 .card { animation: fadeInUp 0.4s ease both; }
+/* 访问锁 */
+#lock {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 40%, #16151a 0%, var(--bg) 70%);
+}
+#lock.hidden { display: none; }
+.lock-box {
+  width: min(100%, 360px);
+  padding: 36px 28px 28px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(201,168,76,.06);
+  text-align: center;
+}
+.lock-icon {
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 0 12px rgba(201,168,76,.35));
+}
+.lock-box h2 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.lock-box p { font-size: 12px; color: var(--dim); margin-bottom: 22px; }
+.lock-box input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  text-align: center;
+  letter-spacing: .3em;
+  outline: none;
+  transition: border-color .2s;
+}
+.lock-box input:focus { border-color: var(--accent); }
+.lock-box .primary {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #0a0a0b;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: filter .2s, transform .15s;
+}
+.lock-box .primary:hover { filter: brightness(1.1); }
+.lock-box .primary:active { transform: scale(.98); }
+.lock-err { min-height: 18px; margin-top: 10px; font-size: 12px; color: #e06c6c; }
+.lock-box.shake { animation: shake .35s ease; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+.lock-foot { margin-top: 20px; font-size: 11px; color: var(--muted); }
+.lock-btn {
+  margin-left: 12px;
+  padding: 2px 9px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: var(--card);
+  color: var(--dim);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.lock-btn:hover { color: var(--accent); border-color: rgba(201,168,76,.4); }
 @media (max-width: 640px) {
   .header { padding: 40px 20px 24px; }
   .header h1 { font-size: 22px; }
@@ -338,6 +422,17 @@ body::before {
 <script src="projects.js"></script>
 </head>
 <body>
+
+<div id="lock">
+  <div class="lock-box" id="lockBox">
+    <div class="lock-icon">🔒</div>
+    <h2>项目导航 · 已上锁</h2>
+    <p>请输入访问口令</p>
+    <input type="password" id="passInput" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="访问口令">
+    <button type="button" class="primary" id="unlockBtn">解锁进入</button>
+    <div class="lock-err" id="lockErr" role="alert"></div>
+  </div>
+</div>
 
 <div class="header">
   <h1>yun-ai-base · <span>项目导航</span></h1>
@@ -364,6 +459,7 @@ body::before {
 <div class="footer">
   <span class="dot"></span>
   <span id="status">自动同步 GitHub Pages 项目</span>
+  <button type="button" class="lock-btn" id="lockBtn">🔒 锁定</button>
 </div>
 
 <script>
@@ -524,7 +620,78 @@ if (searchInput) {
   searchInput.addEventListener('input', function(e) { applySearch(e.target.value); });
 }
 
-load();
+// ============ 访问锁 ============
+// 前端门帘：密码 9527 的 SHA-256。静态站点无后端，此锁防随手访问，不防查源码者。
+var PASS_HASH = '36a71a5bca2513f92fc85544531b1605c3515ee5f6039882db0b17b05082652f';
+var UNLOCK_KEY = 'bookmarks_unlocked'; // 仅存「已解锁」布尔，不存密码
+var booted = false;
+
+async function sha256(text) {
+  var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
+function bootSite() {
+  if (booted) return;
+  booted = true;
+  document.getElementById('lock').classList.add('hidden');
+  document.body.style.overflow = '';
+  load(); // 解锁后才拉取并渲染项目
+}
+
+function deny() {
+  var box = document.getElementById('lockBox');
+  var err = document.getElementById('lockErr');
+  err.textContent = '口令错误，请重试';
+  box.classList.remove('shake');
+  void box.offsetWidth; // 强制重排以重放动画
+  box.classList.add('shake');
+  var input = document.getElementById('passInput');
+  input.value = '';
+  input.focus();
+}
+
+async function tryUnlock() {
+  var input = document.getElementById('passInput');
+  var val = input.value.trim();
+  if (!val) return;
+  try {
+    var hash = await sha256(val);
+    if (hash === PASS_HASH) {
+      document.getElementById('lockErr').textContent = '';
+      try { localStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
+      bootSite();
+    } else {
+      deny();
+    }
+  } catch (e) {
+    document.getElementById('lockErr').textContent = '校验失败，请刷新重试';
+  }
+}
+
+document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
+document.getElementById('passInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') tryUnlock();
+});
+document.getElementById('lockBtn').addEventListener('click', function() {
+  try { localStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+  document.getElementById('content').innerHTML = '';
+  document.getElementById('chips').innerHTML = '';
+  document.getElementById('count').textContent = '已锁定';
+  document.getElementById('lockErr').textContent = '';
+  document.getElementById('lock').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  booted = false;
+  document.getElementById('passInput').focus();
+});
+
+// 启动：已验证过则直接进，否则停在锁屏（此时不加载任何项目数据）
+if (localStorage.getItem(UNLOCK_KEY) === '1') {
+  bootSite();
+} else {
+  document.body.style.overflow = 'hidden';
+  document.getElementById('passInput').focus();
+}
 </script>
 </body>
 </html>
