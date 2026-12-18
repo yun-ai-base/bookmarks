@@ -44,7 +44,7 @@ body::before {
   pointer-events: none;
 }
 .header {
-  padding: 60px 24px 40px;
+  padding: 60px 24px 28px;
   text-align: center;
   position: relative;
 }
@@ -54,7 +54,7 @@ body::before {
   top: -30%;
   left: 50%;
   transform: translateX(-50%);
-  width: 500px; height: 500px;
+  width: min(500px, 100%); height: 500px;
   background: radial-gradient(circle, rgba(201,168,76,0.04) 0%, transparent 70%);
   pointer-events: none;
 }
@@ -78,7 +78,7 @@ body::before {
 }
 .header .count {
   display: inline-block;
-  margin-top: 16px;
+  margin-top: 14px;
   padding: 4px 14px;
   border-radius: 100px;
   font-size: 12px;
@@ -86,12 +86,80 @@ body::before {
   background: var(--accent-dim);
   border: 1px solid rgba(201,168,76,0.2);
 }
+/* 吸顶工具条：搜索 + 分类快捷跳转 */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(10,10,11,0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+}
+.search-wrap {
+  margin: 0 auto 12px;
+  max-width: 420px;
+  position: relative;
+}
+.search-wrap input {
+  width: 100%;
+  padding: 10px 16px 10px 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-wrap input:focus { border-color: var(--accent); }
+.search-wrap input::placeholder { color: var(--muted); }
+.search-wrap .search-icon {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  max-width: 760px;
+  margin: 0 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--dim);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 5px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.chip:hover { color: var(--text); border-color: rgba(201,168,76,.4); }
+.chip.active {
+  color: var(--accent);
+  background: var(--accent-dim);
+  border-color: rgba(201,168,76,.45);
+}
 .container {
-  max-width: 920px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 0 20px 80px;
 }
-.section { margin-bottom: 40px; }
+.section { margin-bottom: 40px; scroll-margin-top: 100px; }
 .section-title {
   display: flex;
   align-items: center;
@@ -108,9 +176,20 @@ body::before {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+.section-title .count-badge {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dim);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 0 8px;
+  line-height: 18px;
+}
+.featured-sec .section-title h2 { color: var(--accent); }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 12px;
 }
 .card {
@@ -120,6 +199,7 @@ body::before {
   padding: 16px 18px;
   background: var(--card);
   border: 1px solid var(--border);
+  border-left: 3px solid var(--card-cat, var(--muted));
   border-radius: 12px;
   text-decoration: none;
   transition: all 0.25s;
@@ -128,6 +208,7 @@ body::before {
 .card:hover {
   background: var(--card-hover);
   border-color: rgba(201,168,76,0.25);
+  border-left-color: var(--card-cat, var(--accent));
   transform: translateY(-2px);
 }
 .card-icon {
@@ -143,10 +224,11 @@ body::before {
 .card-icon.tool { background: var(--accent-dim); }
 .card-icon.content { background: rgba(201,74,74,0.15); }
 .card-icon.data { background: rgba(138,111,201,0.15); }
-/* 孪生宇宙 & 项目总览 — 常驻高亮卡片 */
+/* 精选置顶卡片：高亮 */
 .card.featured {
   background: linear-gradient(135deg, rgba(138,111,201,0.20) 0%, rgba(74,127,201,0.14) 100%);
   border-color: rgba(168,140,255,0.55);
+  border-left-color: rgba(168,140,255,0.85);
   box-shadow: 0 0 0 1px rgba(168,140,255,0.18), 0 6px 18px rgba(120,90,220,0.18);
 }
 .card.featured:hover {
@@ -156,29 +238,44 @@ body::before {
 }
 .card.featured .card-icon {
   background: rgba(168,140,255,0.22);
-  box-shadow: 0 0 12px rgba(168,140,255,0.45);
+  box-shadow: 0 0 12px rgba(120,90,220,0.45);
 }
-.card.featured .card-name {
-  color: #e9e2ff;
-}
-.card { border-left: 3px solid transparent; }
-.card:hover { border-left-color: var(--card-cat, var(--muted)); }
+.card.featured .card-name { color: #e9e2ff; }
 .card-info { flex: 1; min-width: 0; }
 .card-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   font-weight: 600;
   color: var(--text);
-  margin-bottom: 2px;
-  white-space: nowrap;
+  margin-bottom: 3px;
+}
+.card-name .nm {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.badge-new {
+  flex: none;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: #0a0a0b;
+  background: var(--accent);
+  border-radius: 4px;
+  padding: 1px 5px;
+  line-height: 1.5;
 }
 .card-desc {
   font-size: 12px;
   color: var(--dim);
-  white-space: nowrap;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .card-arrow {
   color: var(--muted);
@@ -229,37 +326,13 @@ body::before {
   to   { opacity: 1; transform: translateY(0); }
 }
 .card { animation: fadeInUp 0.4s ease both; }
-.search-wrap {
-  margin: 20px auto 0;
-  max-width: 400px;
-  position: relative;
-}
-.search-wrap input {
-  width: 100%;
-  padding: 10px 16px 10px 38px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--text);
-  font-size: 13px;
-  font-family: inherit;
-  outline: none;
-  transition: border-color 0.2s;
-}
-.search-wrap input:focus { border-color: var(--accent); }
-.search-wrap input::placeholder { color: var(--muted); }
-.search-wrap .search-icon {
-  position: absolute;
-  left: 12px; top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted);
-  font-size: 14px;
-  pointer-events: none;
-}
 @media (max-width: 640px) {
-  .header { padding: 40px 20px 30px; }
+  .header { padding: 40px 20px 24px; }
   .header h1 { font-size: 22px; }
   .grid { grid-template-columns: 1fr; }
+  .toolbar { padding: 10px 14px; }
+  .container { padding: 0 14px 60px; }
+  .section { scroll-margin-top: 92px; }
 }
 </style>
 <script src="projects.js"></script>
@@ -269,11 +342,15 @@ body::before {
 <div class="header">
   <h1>yun-ai-base · <span>项目导航</span></h1>
   <p>所有 GitHub Pages 项目的统一入口 · 搜索筛选快速定位</p>
+  <div class="count" id="count">加载中…</div>
+</div>
+
+<div class="toolbar">
   <div class="search-wrap">
     <span class="search-icon">🔍</span>
-    <input type="text" id="search" placeholder="搜索项目名称或关键词..." autocomplete="off">
+    <input type="text" id="search" placeholder="搜索项目名 / 中文名 / 关键词..." autocomplete="off">
   </div>
-  <div class="count" id="count">加载中…</div>
+  <nav class="chips" id="chips" aria-label="分类快捷跳转"></nav>
 </div>
 
 <div class="container">
@@ -291,91 +368,163 @@ body::before {
 
 <script>
 // 项目注册表（统一数据源，见 projects.js）
-// 在线：GitHub API 实时仓库为准，新项目自动出现；
-// 离线：本表作为完整兜底列表。
+// 在线：GitHub API 双路并集（updated + created），避免单路漏返新仓库；
+//       再用注册表精修中文名/简介/图标/分类。离线：本表作为完整兜底。
 const PROJECTS = window.PROJECTS || [];
 
 const CATS = {
-  ai:      { label: 'AI 对话',       emoji: '🤖', cls: 'ai' },
-  tool:    { label: '工具',           emoji: '🛠️', cls: 'tool' },
-  content: { label: '内容精选',       emoji: '📖', cls: 'content' },
-  data:    { label: '数据分析',       emoji: '📊', cls: 'data' },
+  ai:      { label: 'AI 对话',   emoji: '🤖', cls: 'ai' },
+  tool:    { label: '工具',       emoji: '🛠️', cls: 'tool' },
+  content: { label: '内容精选',   emoji: '📖', cls: 'content' },
+  data:    { label: '数据分析',   emoji: '📊', cls: 'data' },
 };
-
-var CAT_COLORS = { ai: "#4a7fc9", tool: "#c9a84c", content: "#c94a4a", data: "#8a6fc9" };
+const CAT_ORDER = ['ai', 'tool', 'content', 'data'];
+const CAT_COLORS = { ai: '#4a7fc9', tool: '#c9a84c', content: '#c94a4a', data: '#8a6fc9' };
+const FEATURED = new Set(['twinverse', 'project-atlas']);
+const NEW_DAYS = 30; // 30 天内创建的仓库打 NEW 标
+const API_BASE = 'https://api.github.com/users/yun-ai-base/repos?per_page=100&sort=';
 var animIndex = 0;
-const FEATURED = new Set(["twinverse", "project-atlas"]);
+var currentQuery = '';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function isNew(item) {
+  if (!item.created_at) return false;
+  var days = (Date.now() - new Date(item.created_at).getTime()) / 86400000;
+  return days >= 0 && days <= NEW_DAYS;
+}
+
+function sectionHtml(key, label, emoji, list, featured) {
+  var cls = featured ? 'section featured-sec' : 'section';
+  var h = '<div class="' + cls + '" id="sec-' + key + '">';
+  h += '<div class="section-title"><span class="emoji">' + emoji + '</span><h2>' + esc(label) + '</h2>';
+  h += '<span class="count-badge">' + list.length + '</span></div><div class="grid">';
+  list.forEach(function(item) {
+    var cat = CATS[item.cat] ? item.cat : 'tool';
+    var color = CAT_COLORS[cat];
+    var featCls = FEATURED.has(item.name) ? ' featured' : '';
+    var newTag = isNew(item) ? '<span class="badge-new">NEW</span>' : '';
+    var nm = item.zh || item.name;
+    var desc = item.desc || 'GitHub Pages 项目';
+    h += '<a class="card' + featCls + '"';
+    h += ' data-name="' + esc(item.name) + '" data-zh="' + esc(nm) + '" data-desc="' + esc(desc) + '"';
+    h += ' href="https://yun-ai-base.github.io/' + encodeURIComponent(item.name) + '/"';
+    h += ' target="_blank" rel="noopener"';
+    h += ' style="--card-cat:' + color + ';animation-delay:' + (animIndex++ * 0.03) + 's">';
+    h += '<div class="card-icon ' + CATS[cat].cls + '">' + esc(item.icon || '📄') + '</div>';
+    h += '<div class="card-info"><div class="card-name"><span class="nm">' + esc(nm) + '</span>' + newTag + '</div>';
+    h += '<div class="card-desc">' + esc(desc) + '</div></div>';
+    h += '<span class="card-arrow">→</span></a>';
+  });
+  return h + '</div></div>';
+}
+
 function render(items) {
   animIndex = 0;
-  const byCat = {};
-  items.forEach(i => { (byCat[i.cat] = byCat[i.cat] || []).push(i); });
-  const order = ["ai", "tool", "content", "data"];
-  let html = "";
-  order.forEach(cat => {
-    const list = byCat[cat];
-    if (!list) return;
-    const info = CATS[cat];
-    html += '<div class="section"><div class="section-title"><span class="emoji">' + info.emoji + '</span><h2>' + info.label + '</h2></div><div class="grid">';
-    list.forEach(item => {
-      var displayName = item.zh || item.name;
-      var descText = item.desc || 'GitHub Pages 项目';
-      var featCls = FEATURED.has(item.name) ? ' featured' : '';
-      html += '<a class="card' + featCls + '" href="https://yun-ai-base.github.io/' + item.name + '/" target="_blank" rel="noopener" style="--card-cat:' + (CAT_COLORS[cat]||'#4a4844') + ';animation-delay:' + (animIndex++ * 0.04) + 's">';
-      html += '<div class="card-icon ' + info.cls + '">' + item.icon + '</div>';
-      html += '<div class="card-info"><div class="card-name">' + displayName + '</div><div class="card-desc">' + descText + '</div></div>';
-      html += '<span class="card-arrow">→</span></a>';
-    });
-    html += '</div></div>';
+  var featured = items.filter(function(i) { return FEATURED.has(i.name); });
+  var rest = items.filter(function(i) { return !FEATURED.has(i.name); });
+  var html = '';
+  if (featured.length) html += sectionHtml('featured', '精选置顶', '⭐', featured, true);
+  CAT_ORDER.forEach(function(cat) {
+    var list = rest.filter(function(i) { return i.cat === cat; });
+    if (!list.length) return;
+    html += sectionHtml(cat, CATS[cat].label, CATS[cat].emoji, list, false);
   });
   document.getElementById('content').innerHTML = html;
   document.getElementById('count').textContent = items.length + ' 个项目';
+  setupChips();
+  if (currentQuery) applySearch(currentQuery);
 }
 
-(async function(){
+function setupChips() {
+  var defs = [{ k: 'all', label: '全部', emoji: '🔍' }];
+  if (document.getElementById('sec-featured')) defs.push({ k: 'featured', label: '精选', emoji: '⭐' });
+  CAT_ORDER.forEach(function(c) {
+    if (document.getElementById('sec-' + c)) defs.push({ k: c, label: CATS[c].label, emoji: CATS[c].emoji });
+  });
+  var el = document.getElementById('chips');
+  el.innerHTML = defs.map(function(d, i) {
+    return '<button class="chip' + (i === 0 ? ' active' : '') + '" data-sec="' + d.k + '">' + d.emoji + ' ' + d.label + '</button>';
+  }).join('');
+  el.querySelectorAll('.chip').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      el.querySelectorAll('.chip').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var k = btn.getAttribute('data-sec');
+      if (k === 'all') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        var target = document.getElementById('sec-' + k);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+}
+
+function applySearch(raw) {
+  currentQuery = String(raw).toLowerCase().trim();
+  document.querySelectorAll('.card').forEach(function(card) {
+    var hay = (card.getAttribute('data-name') + ' ' + card.getAttribute('data-zh') + ' ' + card.getAttribute('data-desc')).toLowerCase();
+    card.style.display = (!currentQuery || hay.indexOf(currentQuery) > -1) ? '' : 'none';
+  });
+  document.querySelectorAll('.section').forEach(function(sec) {
+    var cards = sec.querySelectorAll('.card');
+    var visible = 0;
+    cards.forEach(function(c) { if (c.style.display !== 'none') visible++; });
+    sec.style.display = visible ? '' : 'none';
+  });
+}
+
+async function load() {
   try {
-    const r = await fetch('https://api.github.com/users/yun-ai-base/repos?per_page=100&sort=updated');
-    if (!r.ok) throw Error('fail');
-    const repos = await r.json();
-    const pages = repos.filter(r => r.has_pages).map(r => {
-      const conf = PROJECTS.find(p => p.name === r.name) || {};
-      return {
+    // 双路并集：sort=updated 曾多次漏返新仓库，与 sort=created 合并去重。
+    var urls = [API_BASE + 'updated&direction=desc', API_BASE + 'created&direction=desc'];
+    var results = await Promise.allSettled(urls.map(function(u) {
+      return fetch(u).then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    }));
+    var repos = [];
+    results.forEach(function(res) {
+      if (res.status === 'fulfilled' && Array.isArray(res.value)) repos = repos.concat(res.value);
+    });
+    if (!repos.length) throw new Error('no repos from API');
+    var map = new Map();
+    repos.forEach(function(r) { map.set(r.name, r); });
+    var pages = [];
+    map.forEach(function(r) {
+      if (!r.has_pages) return;
+      var conf = PROJECTS.find(function(p) { return p.name === r.name; }) || {};
+      pages.push({
         name: r.name,
         zh: conf.zh || '',
         desc: conf.desc || r.description || 'GitHub Pages 项目',
         icon: conf.icon || '📄',
-        cat: conf.cat || 'tool'
-      };
+        cat: conf.cat || 'tool',
+        created_at: r.created_at
+      });
     });
-    document.getElementById('loading').style.display = 'none';
-    render(pages.length ? pages : PROJECTS);
-    document.getElementById('status').textContent = '已同步 GitHub Pages · 自动更新';
-  } catch(e) {
-    document.getElementById('loading').style.display = 'none';
+    render(pages);
+    document.getElementById('status').textContent = '已同步 GitHub Pages · 双路校验 · 自动更新';
+  } catch (e) {
     render(PROJECTS);
     document.getElementById('status').textContent = '离线模式 · 显示本地注册表';
+  } finally {
+    document.getElementById('loading').style.display = 'none';
   }
-})();
-
-// Search filter
-var searchInput = document.getElementById("search");
-if (searchInput) {
-  searchInput.addEventListener("input", function(e) {
-    var q = e.target.value.toLowerCase().trim();
-    var cards = document.querySelectorAll(".card");
-    if (!cards.length) return;
-    cards.forEach(function(c) {
-      var name = c.querySelector(".card-name").textContent.toLowerCase();
-      var desc = c.querySelector(".card-desc").textContent.toLowerCase();
-      c.style.display = (!q || name.indexOf(q) > -1 || desc.indexOf(q) > -1) ? "" : "none";
-    });
-    document.querySelectorAll(".section").forEach(function(s) {
-      var hidden = s.querySelectorAll(".card[style*=\"display: none\"]").length;
-      var total = s.querySelectorAll(".card").length;
-      s.style.display = (hidden === total) ? "none" : "";
-    });
-  });
 }
-</script>
 
+var searchInput = document.getElementById('search');
+if (searchInput) {
+  searchInput.addEventListener('input', function(e) { applySearch(e.target.value); });
+}
+
+load();
+</script>
 </body>
 </html>
