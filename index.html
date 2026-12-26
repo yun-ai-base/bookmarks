@@ -269,6 +269,21 @@ body::before {
   padding: 1px 5px;
   line-height: 1.5;
 }
+.badge-private {
+  flex: none;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: #cbd5e1;
+  background: rgba(148,163,184,0.14);
+  border: 1px solid rgba(148,163,184,0.32);
+  border-radius: 4px;
+  padding: 1px 5px;
+  line-height: 1.5;
+}
+.card.private-card .card-name { align-items: flex-start; gap: 4px; font-size: 13px; }
+.card.private-card .card-name .nm { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; overflow-wrap: anywhere; }
+.card.private-card .badge-private { padding-left: 4px; padding-right: 4px; }
 .card-desc {
   font-size: 12px;
   color: var(--dim);
@@ -437,7 +452,7 @@ body::before {
 
 <div class="header">
   <h1>yun-ai-base · <span>项目导航</span></h1>
-  <p>所有 GitHub Pages 项目的统一入口 · 搜索筛选快速定位</p>
+  <p>所有项目入口 · GitHub Pages 自动同步 + 手动私有入口 · 搜索筛选快速定位</p>
   <div class="count" id="count">加载中…</div>
 </div>
 
@@ -459,7 +474,7 @@ body::before {
 
 <div class="footer">
   <span class="dot"></span>
-  <span id="status">自动同步 GitHub Pages 项目</span>
+  <span id="status">GitHub Pages 自动同步 + 手动私有入口</span>
   <button type="button" class="lock-btn" id="lockBtn">🔒 锁定</button>
 </div>
 
@@ -505,15 +520,18 @@ function sectionHtml(key, label, emoji, list, featured) {
     var color = CAT_COLORS[cat];
     var featCls = FEATURED.has(item.name) ? ' featured' : '';
     var newTag = isNew(item) ? '<span class="badge-new">NEW</span>' : '';
+    var privateTag = item.private ? '<span class="badge-private">私有</span>' : '';
     var nm = item.zh || item.name;
     var desc = item.desc || 'GitHub Pages 项目';
-    h += '<a class="card' + featCls + '"';
+    var privateCls = item.private ? ' private-card' : '';
+    var href = item.url || ('https://yun-ai-base.github.io/' + encodeURIComponent(item.name) + '/');
+    h += '<a class="card' + featCls + privateCls + '"';
     h += ' data-name="' + esc(item.name) + '" data-zh="' + esc(nm) + '" data-desc="' + esc(desc) + '"';
-    h += ' href="https://yun-ai-base.github.io/' + encodeURIComponent(item.name) + '/"';
+    h += ' href="' + esc(href) + '"';
     h += ' target="_blank" rel="noopener"';
     h += ' style="--card-cat:' + color + ';animation-delay:' + (animIndex++ * 0.03) + 's">';
     h += '<div class="card-icon ' + CATS[cat].cls + '">' + esc(item.icon || '📄') + '</div>';
-    h += '<div class="card-info"><div class="card-name"><span class="nm">' + esc(nm) + '</span>' + newTag + '</div>';
+    h += '<div class="card-info"><div class="card-name"><span class="nm">' + esc(nm) + '</span>' + newTag + privateTag + '</div>';
     h += '<div class="card-desc">' + esc(desc) + '</div></div>';
     h += '<span class="card-arrow">→</span></a>';
   });
@@ -606,8 +624,22 @@ async function load() {
         created_at: r.created_at
       });
     });
+    // 手动收录的私有入口：不依赖 GitHub Pages，GitHub 公开 API 也不会返回私有仓库。
+    PROJECTS.forEach(function(p) {
+      if (!p.url || pages.some(function(x) { return x.name === p.name; })) return;
+      pages.push({
+        name: p.name,
+        zh: p.zh || '',
+        desc: p.desc || '私有项目',
+        icon: p.icon || '🔐',
+        cat: p.cat || 'content',
+        created_at: p.created_at,
+        private: Boolean(p.private),
+        url: p.url
+      });
+    });
     render(pages);
-    document.getElementById('status').textContent = '已同步 GitHub Pages · 双路校验 · 自动更新';
+    document.getElementById('status').textContent = '已同步 GitHub Pages · 含手动私有入口 · 自动更新';
   } catch (e) {
     render(PROJECTS);
     document.getElementById('status').textContent = '离线模式 · 显示本地注册表';

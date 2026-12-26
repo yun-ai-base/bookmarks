@@ -5,7 +5,8 @@
 //   1. 在线时以 GitHub API 实时仓库为准 —— 新项目推到 GitHub 后自动出现；
 //   2. 本表用于「精修展示」：zh=中文名, desc=简介, icon=图标, cat=分类；
 //      某字段缺省时自动回退到 GitHub 仓库的 description / 默认值；
-//   3. 离线（API 不可用）时本表即为完整兜底列表。
+//   3. 离线（API 不可用）时本表即为完整兜底列表；
+//   4. 带 url 的条目是手动收录的私有入口：在线时也会追加显示，不要求 has_pages。
 // 新增项目：往下面数组加一行即可（或等每日巡检自动补全）。
 // ============================================================
 window.PROJECTS = [
@@ -78,4 +79,6 @@ window.PROJECTS = [
   { name: 'ai-tools-atlas',        zh: 'AI 工具图鉴',            desc: '82 件 AI 工具 / 10 门类 / 6 条副业路线 / 10 组场景的纸面索引 · 可查可筛可落地，单文件静态站', icon: '🗂️', cat: 'tool' },
   // ---- 2026-12-23 自动巡检新增 ----
   { name: 'x-longreads',           zh: 'X 长读',                 desc: '收录 X 上值得精读的长文 · 中文翻译、原始图表与结构化目录的可视化长读页，可检索可收藏', icon: '📰', cat: 'content' },
+  // ---- 手动收录：私有入口（不启用 GitHub Pages，不公开内容） ----
+  { name: 'hinge-intimacy',         zh: '合页 · 私人档案',       desc: 'v2.1.1 · 中英双语私人加密图鉴 · 仅本人可访问', icon: '🔐', cat: 'content', private: true, url: 'https://github.com/yun-ai-base/hinge-intimacy' },
 ];
