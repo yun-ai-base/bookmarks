@@ -78,6 +78,6 @@ window.PROJECTS = [
   { name: 'ai-tools-atlas',        zh: 'AI 工具图鉴',            desc: '82 件 AI 工具 / 10 门类 / 6 条副业路线 / 10 组场景的纸面索引 · 可查可筛可落地，单文件静态站', icon: '🗂️', cat: 'tool' },
   // ---- 2026-12-23 自动巡检新增 ----
   { name: 'x-longreads',           zh: 'X 长读',                 desc: '收录 X 上值得精读的长文 · 中文翻译、原始图表与结构化目录的可视化长读页，可检索可收藏', icon: '📰', cat: 'content' },
-  // ---- 2026-12-26 新增：公开阅读器；密文在私有仓库，运行时凭只读 token 读取 ----
-  { name: 'hinge-reader',          zh: '合页 · 私人图鉴',        desc: '中英双语加密图鉴 v2.2.0 · 需 GitHub 只读 Token 与访问口令 · 手机可用', icon: '🔐', cat: 'content' },
+  // ---- 2026-12-27 自动巡检新增 ----
+  { name: 'hinge-reader',          zh: '合页加密阅读器',          desc: '公开加密阅读器前端 · 密文存于私有仓库，凭只读 token、访问口令与 18+ 确认解锁，AES-256-GCM 浏览器本地解密', icon: '🔐', cat: 'tool' },
 ];
