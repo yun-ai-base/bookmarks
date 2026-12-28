@@ -80,4 +80,6 @@ window.PROJECTS = [
   { name: 'x-longreads',           zh: 'X 长读',                 desc: '收录 X 上值得精读的长文 · 中文翻译、原始图表与结构化目录的可视化长读页，可检索可收藏', icon: '📰', cat: 'content' },
   // ---- 2026-12-27 自动巡检新增 ----
   { name: 'hinge-reader',          zh: '合页加密阅读器',          desc: '公开加密阅读器前端 · 密文存于私有仓库，凭只读 token、访问口令与 18+ 确认解锁，AES-256-GCM 浏览器本地解密', icon: '🔐', cat: 'tool' },
+  // ---- 2026-12-28 自动巡检新增 ----
+  { name: 'afterglow',             zh: '余温 Afterglow',          desc: '本机加密的多图时光记忆站 · 24 张批量上传、四种排版显影、全文搜索与恢复密钥轮换，可选 GitHub 私密仓密文备份', icon: '🌅', cat: 'tool' },
 ];
